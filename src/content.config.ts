@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 export const DOMAIN_CATEGORIES = ['프론트엔드', '백엔드', '인프라', 'AI'] as const;
