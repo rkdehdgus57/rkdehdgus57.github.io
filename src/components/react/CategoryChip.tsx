@@ -122,7 +122,7 @@ export function CategoryFeedController({
   const filteredPosts = useMemo(() => {
     const list =
       selectedCategory === '전체'
-        ? featuredSlug
+        ? featuredSlug && posts.length > 1
           ? posts.filter((post) => post.slug !== featuredSlug)
           : posts
         : posts.filter((post) => post.category === selectedCategory);
