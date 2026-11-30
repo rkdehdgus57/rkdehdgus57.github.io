@@ -1,0 +1,38 @@
+---
+title: "Figma MCP와 에이전트 스킬로 기획–디자인–문서 싱크 자동화하기"
+slug: "figma-mcp-agent-sync"
+summary: "디자인 시안이 바뀔 때마다 화면 명세와 정책 문서가 어긋나는 문제를 줄이기 위해, 단일 규격서와 자동 검증 파이프라인을 설계한 경험입니다."
+date: "2026-11-12"
+category: "AI"
+tags: ["AI", "Figma", "MCP"]
+featured: false
+draft: false
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+## 1. 기획서와 디자인 시안이 어긋나는 이유
+
+프로덕트를 빠르게 반복하다 보면 Figma 프레임의 카피와 컴포넌트 구조는 계속 업데이트되는데, 마크다운 PRD와 화면 명세서는 지난주 버전 그대로 남는 일이 잦습니다. 구현 단계에 들어가고 나서야 "어느 쪽이 최신 기준인가?"를 확인하느라 시간을 소모하게 됩니다.
+
+## 2. 단일 기준 워크플로우 설계
+
+Figma MCP를 통해 노드 구조와 변수 토큰을 직접 읽고, 의사결정 로그(`DEC-*`)가 기록될 때마다 관련 문서와 스펙 상태를 함께 갱신하도록 규칙을 정리했습니다.
+
+```yaml title="screen-spec-frontmatter.yaml"
+title: SCR-01 홈 / 아티클 목록
+doc_type: screen-spec
+version: 0.6
+status: synced
+updated_at: 2026-11-30
+```
+
+### 2.1 동기화 체크포인트
+
+- **의사결정 우선 기록**: 범위 조정(예: 1차 출시에서 특정 기능 제외)이 생기면 결정 로그에 근거와 영향 범위를 먼저 남깁니다.
+- **토큰 이름 통일**: Figma Variable 이름과 CSS Custom Property 이름을 1:1 규칙으로 맞춰 해석 여지를 없앱니다.
+- **빌드 타임 스키마 검증**: 문서와 코드 모두 정적 타입·스키마로 검증해 누락을 조기에 발견합니다.
+
+<Callout type="info" title="적용 후 달라진 점">
+  구현 직전 문서와 시안을 대조하는 시간이 크게 줄었고, 컴포넌트 props와 브레이크포인트 기준을 코드로 옮기는 과정이 훨씬 예측 가능해졌습니다.
+</Callout>

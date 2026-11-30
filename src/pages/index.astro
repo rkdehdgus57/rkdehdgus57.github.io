@@ -1,0 +1,98 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FeaturedCard from '@/components/ui/FeaturedCard.astro';
+import {
+  CategoryFeedController,
+  type FeedPostSummary,
+} from '@/components/react/CategoryChip';
+import { getCategoryHref } from '@/lib/categories';
+import { getCategoryCounts, getPublishedPosts } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+const allPosts = await getPublishedPosts();
+const featuredPost = allPosts.find((post) => post.entry.data.featured) ?? allPosts[0];
+const counts = getCategoryCounts(allPosts);
+
+const feedPosts: FeedPostSummary[] = await Promise.all(
+  allPosts.map(async (post) => {
+    let coverSrc: string | undefined;
+    let coverWidth: number | undefined;
+    let coverHeight: number | undefined;
+
+    if (post.entry.data.cover) {
+      const optimized = await getImage({
+        src: post.entry.data.cover,
+        width: 456,
+        height: 272,
+        format: 'webp',
+        quality: 86,
+      });
+      coverSrc = optimized.src;
+      coverWidth = 228;
+      coverHeight = 136;
+    }
+
+    return {
+      slug: post.slug,
+      href: post.href,
+      title: post.entry.data.title,
+      summary: post.entry.data.summary,
+      category: post.entry.data.category,
+      categoryHref: getCategoryHref(post.entry.data.category),
+      date: post.entry.data.date,
+      formattedDate: post.formattedDate,
+      readingMinutes: post.readingMinutes,
+      readingTimeLabel: post.readingTimeLabel,
+      tags: post.entry.data.tags,
+      coverSrc,
+      coverWidth,
+      coverHeight,
+      coverAlt: post.entry.data.coverAlt ?? post.entry.data.title,
+    };
+  }),
+);
+---
+
+<BaseLayout activeNav="all" enableIntro={true}>
+  <div class="editorial-container pb-16 pt-10 md:pb-20 md:pt-[68px]">
+    {/* Editorial Hero */}
+    <section class="flex flex-col items-start gap-3 pb-8 md:gap-4 md:pb-12">
+      <p
+        data-intro-reveal="eyebrow"
+        class="font-mono text-[12px] font-medium leading-[1.3] tracking-[0.04em] text-[#3182F6] md:text-[13px]"
+      >
+        <span class="md:hidden">{SITE.eyebrowMobile}</span>
+        <span class="hidden md:inline">{SITE.eyebrow}</span>
+      </p>
+
+      <h1
+        data-intro-reveal="headline"
+        class="text-[26px] font-bold leading-[1.36] tracking-[-0.02em] text-[#191F28] md:text-[42px] md:leading-[1.32]"
+      >
+        프로덕트를 만들며 부딪힌 문제와<br />해결 과정을 기록합니다
+      </h1>
+
+      <p
+        data-intro-reveal="subtitle"
+        class="text-[14px] font-normal leading-[1.6] text-[#4E5968] md:text-[17px]"
+      >
+        {SITE.description}
+      </p>
+    </section>
+
+    {/* Featured Article Card */}
+    {featuredPost && <FeaturedCard post={featuredPost} />}
+
+    {/* Category Filter Bar + Feed + Responsive Pagination (Desktop 10 / Mobile 6) */}
+    <CategoryFeedController
+      client:load
+      posts={feedPosts}
+      counts={counts}
+      initialCategory="전체"
+      featuredSlug={featuredPost?.slug}
+      desktopPageSize={SITE.desktopPageSize}
+      mobilePageSize={SITE.mobilePageSize}
+    />
+  </div>
+</BaseLayout>

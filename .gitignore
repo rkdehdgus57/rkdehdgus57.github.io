@@ -1,3 +1,22 @@
-_site/
-_draft/
-.jekyll-cache/
+# Build outputs
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

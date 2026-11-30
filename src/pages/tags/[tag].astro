@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleRow from '@/components/ui/ArticleRow.astro';
+import { getPublishedPosts, type EnrichedPost } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tagMap = new Map<string, { display: string; posts: EnrichedPost[] }>();
+
+  for (const post of posts) {
+    for (const tag of post.entry.data.tags) {
+      const key = tag.toLowerCase();
+      const existing = tagMap.get(key);
+      if (existing) {
+        existing.posts.push(post);
+      } else {
+        tagMap.set(key, { display: tag, posts: [post] });
+      }
+    }
+  }
+
+  return Array.from(tagMap.entries()).map(([key, value]) => ({
+    params: { tag: key },
+    props: {
+      tagLabel: value.display,
+      posts: value.posts,
+    },
+  }));
+}
+
+interface Props {
+  tagLabel: string;
+  posts: EnrichedPost[];
+}
+
+const { tagLabel, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tagLabel} — ${SITE.name}`}
+  description={`#${tagLabel} 태그가 포함된 기술 아티클 목록`}
+  activeNav="all"
+>
+  <div class="editorial-container pb-16 pt-10 md:pb-20 md:pt-14">
+    <header class="flex flex-col items-start gap-2.5 pb-8">
+      <p class="font-mono text-[12px] font-medium tracking-[0.04em] text-[#3182F6] md:text-[13px]">
+        TAG ARCHIVE · {posts.length} POSTS
+      </p>
+      <h1 class="font-mono text-[26px] font-bold leading-[1.35] tracking-[-0.02em] text-[#191F28] md:text-[36px]">
+        #{tagLabel}
+      </h1>
+      <a
+        href="/"
+        class="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4E5968] hover:text-[#3182F6]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>전체 아티클로 돌아가기</span>
+      </a>
+    </header>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+
+    <div class="divide-y divide-[#E5E8EB]">
+      {posts.map((post) => <ArticleRow post={post} />)}
+    </div>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+  </div>
+</BaseLayout>

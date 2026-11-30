@@ -1,0 +1,142 @@
+---
+import { SITE } from '@/lib/site';
+import { DOMAIN_CATEGORIES } from '@/content.config';
+
+const chars = Array.from(SITE.name);
+const centerIndex = (chars.length - 1) / 2;
+
+/**
+ * Figma CENTER_OUT TextStagger (node 25:111):
+ * startMs = 240ms, staggerStepMs = 69.4ms, groupDurationMs = 154ms
+ * Symmetric character pairs animate outward from center.
+ */
+const charItems = chars.map((char, idx) => {
+  const distanceFromCenter = Math.round(Math.abs(idx - centerIndex));
+  const delayMs = Math.round(240 + distanceFromCenter * 69.4);
+  return { char, delayMs };
+});
+---
+
+<div
+  id="dhroot-intro-overlay"
+  class="intro-overlay"
+  role="presentation"
+  aria-hidden="true"
+>
+  {/* Upper Shutter Blade */}
+  <div class="intro-blade intro-blade-top">
+    <div class="intro-grid-vertical"></div>
+    <span class="intro-corner intro-corner-tl">+&nbsp;&nbsp;DHROOT // ENGINEER</span>
+    <span class="intro-corner intro-corner-tr">TECH JOURNAL</span>
+  </div>
+
+  {/* Lower Shutter Blade */}
+  <div class="intro-blade intro-blade-bottom">
+    <div class="intro-grid-vertical"></div>
+    <span class="intro-corner intro-corner-bl">BUILDING PRODUCTS &amp; SYSTEMS</span>
+    <button
+      type="button"
+      id="dhroot-intro-skip"
+      class="intro-corner intro-corner-br"
+      tabindex="-1"
+    >
+      CLICK OR ESC TO SKIP&nbsp;&nbsp;→
+    </button>
+  </div>
+
+  {/* Unified Center Seam Track (1px) + Loading Beam (2px) */}
+  <div class="intro-seam-track"></div>
+  <div class="intro-seam-beam"></div>
+
+  {/* Center Kinetic Stage */}
+  <div class="intro-stage">
+    <div class="intro-brand-lockup">
+      <div class="intro-beacon">
+        <div class="intro-radar-ring"></div>
+        <div class="intro-beacon-dot"></div>
+      </div>
+
+      <p class="intro-wordmark">
+        {
+          charItems.map((item) => (
+            <span
+              class="intro-wordmark-char"
+              style={`--char-delay: ${item.delayMs}ms;`}
+            >
+              {item.char}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+
+    <div class="intro-lower-stack">
+      <div class="intro-domain-matrix">
+        {
+          DOMAIN_CATEGORIES.map((domain, idx) => (
+            <span class={`intro-domain-badge intro-badge-${idx}`}>
+              <span class="intro-domain-dot" />
+              <span>{domain}</span>
+            </span>
+          ))
+        }
+      </div>
+
+      <p class="intro-motto">{SITE.introMotto}</p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const overlay = document.getElementById('dhroot-intro-overlay');
+    if (!overlay || root.getAttribute('data-intro') !== 'playing') {
+      overlay?.remove();
+      return;
+    }
+
+    let finished = false;
+    let finishTimer = 0;
+
+    const cleanup = () => {
+      root.removeAttribute('data-intro');
+      overlay.remove();
+      window.removeEventListener('keydown', onKeyDown);
+    };
+
+    const markSeen = () => {
+      try {
+        sessionStorage.setItem('intro_seen', '1');
+      } catch {
+        // Ignore storage errors in private mode
+      }
+    };
+
+    const skip = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(finishTimer);
+      markSeen();
+      root.setAttribute('data-intro', 'skipping');
+      window.setTimeout(cleanup, 360);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        skip();
+      }
+    };
+
+    overlay.addEventListener('click', skip, { once: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    // Complete cleanly after 2.60s cohort finishes
+    finishTimer = window.setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      markSeen();
+      cleanup();
+    }, 2640);
+  })();
+</script>

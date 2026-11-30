@@ -1,0 +1,95 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  CategoryFeedController,
+  type FeedPostSummary,
+} from '@/components/react/CategoryChip';
+import { DOMAINS, getCategoryHref, type DomainInfo } from '@/lib/categories';
+import { getCategoryCounts, getPublishedPosts } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+export function getStaticPaths() {
+  return DOMAINS.map((domain) => ({
+    params: { category: domain.slug },
+    props: { domain },
+  }));
+}
+
+interface Props {
+  domain: DomainInfo;
+}
+
+const { domain } = Astro.props;
+const allPosts = await getPublishedPosts();
+const counts = getCategoryCounts(allPosts);
+
+const feedPosts: FeedPostSummary[] = await Promise.all(
+  allPosts.map(async (post) => {
+    let coverSrc: string | undefined;
+    let coverWidth: number | undefined;
+    let coverHeight: number | undefined;
+
+    if (post.entry.data.cover) {
+      const optimized = await getImage({
+        src: post.entry.data.cover,
+        width: 456,
+        height: 272,
+        format: 'webp',
+        quality: 86,
+      });
+      coverSrc = optimized.src;
+      coverWidth = 228;
+      coverHeight = 136;
+    }
+
+    return {
+      slug: post.slug,
+      href: post.href,
+      title: post.entry.data.title,
+      summary: post.entry.data.summary,
+      category: post.entry.data.category,
+      categoryHref: getCategoryHref(post.entry.data.category),
+      date: post.entry.data.date,
+      formattedDate: post.formattedDate,
+      readingMinutes: post.readingMinutes,
+      readingTimeLabel: post.readingTimeLabel,
+      tags: post.entry.data.tags,
+      coverSrc,
+      coverWidth,
+      coverHeight,
+      coverAlt: post.entry.data.coverAlt ?? post.entry.data.title,
+    };
+  }),
+);
+---
+
+<BaseLayout
+  title={`${domain.label} — ${SITE.name}`}
+  description={domain.description}
+  activeNav={domain.label}
+>
+  <div class="editorial-container pb-16 pt-10 md:pb-20 md:pt-14">
+    <section class="flex flex-col items-start gap-3 pb-2 md:gap-3.5">
+      <p class="font-mono text-[12px] font-medium leading-[1.3] tracking-[0.04em] text-[#3182F6] md:text-[13px]">
+        {domain.eyebrow}
+      </p>
+      <h1 class="text-[26px] font-bold leading-[1.35] tracking-[-0.02em] text-[#191F28] md:text-[36px]">
+        {domain.label}
+      </h1>
+      <p class="text-[14px] leading-[1.6] text-[#4E5968] md:text-[17px]">
+        {domain.description}
+      </p>
+    </section>
+
+    <CategoryFeedController
+      client:load
+      posts={feedPosts}
+      counts={counts}
+      initialCategory={domain.label}
+      desktopPageSize={SITE.desktopPageSize}
+      mobilePageSize={SITE.mobilePageSize}
+      clientFilter={false}
+    />
+  </div>
+</BaseLayout>

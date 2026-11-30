@@ -1,0 +1,12 @@
+---
+import CodeBlockCopy from '@/components/react/CodeBlockCopy';
+
+const props = Astro.props as Record<string, unknown>;
+const lang = (props['data-language'] as string | undefined) ?? 'text';
+const filename = props['data-filename'] as string | undefined;
+---
+
+<div class="editorial-codeblock my-6">
+  <CodeBlockCopy client:visible filename={filename} lang={lang} />
+  <pre {...props}><slot /></pre>
+</div>

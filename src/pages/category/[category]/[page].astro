@@ -1,0 +1,66 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleRow from '@/components/ui/ArticleRow.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import { DOMAINS, type DomainInfo } from '@/lib/categories';
+import { getPublishedPostsByCategory, type EnrichedPost } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const paths = await Promise.all(
+    DOMAINS.map(async (domain) => {
+      const posts = await getPublishedPostsByCategory(domain.label);
+      return paginate(posts, {
+        params: { category: domain.slug },
+        props: { domain },
+        pageSize: SITE.desktopPageSize,
+      });
+    }),
+  );
+  return paths.flat();
+}
+
+interface Props {
+  page: Page<EnrichedPost>;
+  domain: DomainInfo;
+}
+
+const { page, domain } = Astro.props;
+---
+
+<BaseLayout
+  title={`${domain.label} (${page.currentPage}페이지) — ${SITE.name}`}
+  description={domain.description}
+  activeNav={domain.label}
+>
+  <div class="editorial-container pb-16 pt-10 md:pb-20 md:pt-14">
+    <header class="pb-8">
+      <p class="font-mono text-[12px] font-medium tracking-[0.04em] text-[#3182F6] md:text-[13px]">
+        {domain.eyebrow} · PAGE {page.currentPage} / {page.lastPage}
+      </p>
+      <h1 class="mt-2 text-[26px] font-bold leading-[1.35] tracking-[-0.02em] text-[#191F28] md:text-[36px]">
+        {domain.label}
+      </h1>
+      <p class="mt-2 text-[14px] leading-[1.6] text-[#4E5968] md:text-[16px]">
+        {domain.description}
+      </p>
+    </header>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+
+    <div class="divide-y divide-[#E5E8EB]">
+      {page.data.map((post) => <ArticleRow post={post} />)}
+    </div>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+
+    <Pagination
+      currentPage={page.currentPage}
+      lastPage={page.lastPage}
+      prevUrl={page.url.prev}
+      nextUrl={page.url.next}
+      getPageUrl={(p) => `/category/${domain.slug}/${p}/`}
+    />
+  </div>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+title: "React 렌더링 병목 진단과 리렌더링 최적화 실전 체크리스트"
+slug: "react-rendering-checklist"
+summary: "복잡한 대시보드에서 React Profiler로 불필요한 렌더링 원인을 추적하고, 상태 분리와 메모이제이션 기준을 재설계한 과정을 정리했습니다."
+date: "2026-11-18"
+category: "프론트엔드"
+tags: ["React", "Performance", "Profiler"]
+featured: false
+draft: false
+cover: "./cover.png"
+coverAlt: "렌더링 소요 시간 개선 벤치마크: Before 48ms에서 After 18ms로 단축"
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+## 1. 증상 파악: 입력 지연이 발생한 지점 찾기
+
+필터와 차트가 동시에 배치된 화면에서 검색어를 한 글자 입력할 때마다 48ms 이상의 프레임 드롭이 발생했습니다. 막연하게 `React.memo`를 여기저기 붙이기 전에, React DevTools Profiler로 커밋별 실제 렌더 원인을 먼저 측정했습니다.
+
+측정 결과, 검색 입력 상태를 최상위 컨테이너가 들고 있었기 때문에 타이핑할 때마다 차트와 테이블 행 200개가 함께 리렌더링되고 있었습니다.
+
+## 2. 상태 지역화와 컴포지션 분리
+
+가장 효과가 컸던 변경은 메모이제이션이 아니라 **상태가 변하는 범위를 컴포넌트로 격리하는 것**이었습니다.
+
+```tsx title="FilterContainer.tsx"
+import { useDeferredValue, useState } from 'react';
+
+export function FilterContainer({ rows }: { rows: MetricRow[] }) {
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+
+  return (
+    <div>
+      <SearchInput value={query} onChange={setQuery} />
+      <MemoizedMetricTable rows={rows} query={deferredQuery} />
+    </div>
+  );
+}
+```
+
+### 2.1 실전 체크리스트 4단계
+
+1. **측정 우선**: Profiler Flamegraph에서 16ms(60fps 예산)를 넘는 커밋만 최적화 대상으로 선정합니다.
+2. **상태 내리기**: 자주 바뀌는 입력·호버 상태는 해당 리프 컴포넌트로 내립니다.
+3. **`children` 합성 활용**: 레이아웃 래퍼가 상태를 가질 때 정적 하위 트리는 `children`으로 전달해 리렌더를 건너뜁니다.
+4. **비용이 큰 계산만 메모이제이션**: 수천 건 필터링·정렬처럼 실제 CPU 비용이 큰 구간에만 `useMemo`와 `useDeferredValue`를 적용합니다.
+
+<Callout type="info" title="개선 결과 요약">
+  상태 분리와 `useDeferredValue` 적용만으로 평균 인터랙션 렌더 시간을 48ms에서 18ms로 약 62% 단축했고, 입력 지연을 체감할 수 없는 수준까지 안정화했습니다.
+</Callout>
