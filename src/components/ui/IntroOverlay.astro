@@ -6,13 +6,13 @@ const chars = Array.from(SITE.name);
 const centerIndex = (chars.length - 1) / 2;
 
 /**
- * Figma CENTER_OUT TextStagger (node 25:111):
- * startMs = 240ms, staggerStepMs = 69.4ms, groupDurationMs = 154ms
+ * Figma CENTER_OUT TextStagger (node 25:111 for "dhroot", 6 chars):
+ * startMs = 240ms, staggerStepMs = 151.6ms, groupDurationMs = 337ms
  * Symmetric character pairs animate outward from center.
  */
 const charItems = chars.map((char, idx) => {
-  const distanceFromCenter = Math.round(Math.abs(idx - centerIndex));
-  const delayMs = Math.round(240 + distanceFromCenter * 69.4);
+  const distanceFromCenter = Math.floor(Math.abs(idx - centerIndex));
+  const delayMs = Math.round(240 + distanceFromCenter * 151.6);
   return { char, delayMs };
 });
 ---
@@ -53,7 +53,16 @@ const charItems = chars.map((char, idx) => {
     <div class="intro-brand-lockup">
       <div class="intro-beacon">
         <div class="intro-radar-ring"></div>
-        <div class="intro-beacon-dot"></div>
+        <div class="intro-brand-mark">
+          <img
+            src="/brand/logo-dark.svg"
+            alt=""
+            width="48"
+            height="48"
+            aria-hidden="true"
+            class="h-full w-full"
+          />
+        </div>
       </div>
 
       <p class="intro-wordmark">

@@ -1,0 +1,47 @@
+---
+import { SITE } from '@/lib/site';
+
+interface Props {
+  variant?: 'header' | 'footer' | 'drawer';
+  theme?: 'light' | 'dark';
+}
+
+const { variant = 'header', theme = 'light' } = Astro.props;
+const logoSrc = theme === 'dark' ? '/brand/logo-dark.svg' : '/brand/logo-light.svg';
+
+const config = {
+  header: {
+    wrapper: 'gap-2 md:gap-[9px]',
+    mark: 'size-6 md:size-7',
+    wordmark: 'text-[15px] md:text-[16px]',
+  },
+  drawer: {
+    wrapper: 'gap-2',
+    mark: 'size-6',
+    wordmark: 'text-[15px]',
+  },
+  footer: {
+    wrapper: 'gap-[7px] md:gap-2',
+    mark: 'size-5 md:size-[22px]',
+    wordmark: 'text-[13.5px] md:text-[14px]',
+  },
+}[variant];
+
+const textColor = theme === 'dark' ? 'text-white' : 'text-[#191F28]';
+---
+
+<span class={`inline-flex shrink-0 items-center ${config.wrapper}`}>
+  <img
+    src={logoSrc}
+    alt=""
+    width="40"
+    height="40"
+    aria-hidden="true"
+    class={`shrink-0 ${config.mark}`}
+  />
+  <span
+    class={`font-mono font-bold leading-none tracking-[-0.02em] ${config.wordmark} ${textColor}`}
+  >
+    {SITE.name}
+  </span>
+</span>

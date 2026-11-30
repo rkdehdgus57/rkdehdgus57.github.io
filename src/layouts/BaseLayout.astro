@@ -53,12 +53,6 @@ const resolvedOgImage = ogImage ? new URL(ogImage, SITE.url).toString() : undefi
     />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${SITE.name} RSS Feed`}
-      href="/rss.xml"
-    />
 
     {/* Open Graph & Twitter Card */}
     <meta property="og:site_name" content={SITE.name} />

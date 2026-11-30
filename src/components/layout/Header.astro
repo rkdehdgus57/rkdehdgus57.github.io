@@ -1,5 +1,6 @@
 ---
 import { NAV_ITEMS, SITE } from '@/lib/site';
+import BrandLogo from '@/components/ui/BrandLogo.astro';
 import SearchCommandModal from '@/components/react/SearchCommandModal';
 import ReadingProgressBar from '@/components/react/ReadingProgressBar';
 
@@ -16,19 +17,14 @@ const { activeNav = 'all', showReadingProgress = false } = Astro.props;
   class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm"
 >
   <div class="editorial-container flex h-14 items-center justify-between md:h-[72px]">
-    {/* Brand Wordmark + Desktop Nav */}
+    {/* Brand Logo Lockup + Desktop Nav */}
     <div class="flex items-center gap-10">
       <a
         href="/"
-        class="inline-flex shrink-0 items-center gap-[7px] text-[#191F28] hover:opacity-85"
+        aria-label={`${SITE.name} 홈으로 이동`}
+        class="inline-flex shrink-0 items-center hover:opacity-85"
       >
-        <span
-          aria-hidden="true"
-          class="size-2 shrink-0 rounded-full bg-[#3182F6]"
-        ></span>
-        <span class="font-mono text-[16px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[18px]">
-          {SITE.name}
-        </span>
+        <BrandLogo variant="header" />
       </a>
 
       <nav aria-label="주요 메뉴" class="hidden items-center gap-6 md:flex">
@@ -108,12 +104,7 @@ const { activeNav = 'all', showReadingProgress = false } = Astro.props;
     class="fixed inset-y-0 right-0 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-[-12px_0_32px_rgba(25,31,40,0.12)]"
   >
     <div class="flex h-14 items-center justify-between border-b border-[#E5E8EB] px-5">
-      <span class="inline-flex items-center gap-[7px]">
-        <span class="size-2 rounded-full bg-[#3182F6]"></span>
-        <span class="font-mono text-[15px] font-bold tracking-[-0.02em] text-[#191F28]">
-          {SITE.name}
-        </span>
-      </span>
+      <BrandLogo variant="drawer" />
       <button
         type="button"
         id="mobile-menu-close"
@@ -154,7 +145,6 @@ const { activeNav = 'all', showReadingProgress = false } = Astro.props;
 
     <div class="border-t border-[#E5E8EB] bg-[#F7F8FA] px-5 py-4">
       <div class="flex items-center gap-4 font-mono text-[12px] font-medium text-[#4E5968]">
-        <a href="/rss.xml" class="hover:text-[#3182F6]">RSS</a>
         <a href="/about/" class="hover:text-[#3182F6]">About</a>
       </div>
       <p class="mt-2 text-[11px] text-[#8B95A1]">
