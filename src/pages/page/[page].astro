@@ -1,0 +1,52 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleRow from '@/components/ui/ArticleRow.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import { getPublishedPosts, type EnrichedPost } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getPublishedPosts();
+  return paginate(posts, { pageSize: SITE.desktopPageSize });
+}
+
+interface Props {
+  page: Page<EnrichedPost>;
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout
+  title={`전체 아티클 (${page.currentPage}페이지) — ${SITE.name}`}
+  description={SITE.description}
+  activeNav="all"
+>
+  <div class="editorial-container pb-16 pt-10 md:pb-20 md:pt-14">
+    <header class="pb-8">
+      <p class="font-mono text-[12px] font-medium tracking-[0.04em] text-[#3182F6] md:text-[13px]">
+        ALL ARTICLES · PAGE {page.currentPage} / {page.lastPage}
+      </p>
+      <h1 class="mt-2 text-[26px] font-bold leading-[1.35] tracking-[-0.02em] text-[#191F28] md:text-[34px]">
+        전체 아티클
+      </h1>
+    </header>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+
+    <div class="divide-y divide-[#E5E8EB]">
+      {page.data.map((post) => <ArticleRow post={post} />)}
+    </div>
+
+    <div class="h-px w-full bg-[#E5E8EB]" />
+
+    <Pagination
+      currentPage={page.currentPage}
+      lastPage={page.lastPage}
+      prevUrl={page.url.prev}
+      nextUrl={page.url.next}
+      getPageUrl={(p) => `/page/${p}/`}
+    />
+  </div>
+</BaseLayout>

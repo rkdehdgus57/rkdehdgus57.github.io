@@ -1,0 +1,91 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Callout from '@/components/ui/Callout.astro';
+import MdxPre from '@/components/ui/MdxPre.astro';
+import { DOMAINS } from '@/lib/categories';
+import { getCategoryCounts, getPublishedPosts } from '@/lib/posts';
+import { SITE } from '@/lib/site';
+
+const aboutEntries = await getCollection('about');
+const profile = aboutEntries[0];
+const rendered = profile ? await render(profile) : null;
+const Content = rendered?.Content;
+
+const posts = await getPublishedPosts();
+const counts = getCategoryCounts(posts);
+---
+
+<BaseLayout
+  title={`소개 — ${SITE.name}`}
+  description={`${SITE.name} — ${SITE.motto}`}
+  activeNav="about"
+>
+  <div class="editorial-container pb-20 pt-10 md:pb-24 md:pt-14">
+    <div class="mx-auto max-w-[720px]">
+      <header class="flex flex-col gap-3.5 pb-8">
+        <p class="font-mono text-[12px] font-medium tracking-[0.04em] text-[#3182F6] md:text-[13px]">
+          ABOUT · DHROOT // ENGINEER
+        </p>
+        <h1 class="text-[28px] font-bold leading-[1.35] tracking-[-0.02em] text-[#191F28] md:text-[36px]">
+          {profile?.data.title ?? '기록하고, 만들고, 개선합니다'}
+        </h1>
+        <p class="text-[15px] leading-[1.65] text-[#4E5968] md:text-[17px]">
+          {profile?.data.subtitle ?? SITE.introMotto}
+        </p>
+      </header>
+
+      {/* 4 Domain Summary Grid */}
+      <div class="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {
+          DOMAINS.map((domain) => (
+            <a
+              href={domain.href}
+              class="flex flex-col gap-1 rounded-[12px] border border-[#E5E8EB] bg-[#F7F8FA] p-4 hover:border-[#3182F6]/35 hover:bg-[#EEF4FF]/60"
+            >
+              <span class="font-mono text-[11px] font-medium text-[#8B95A1]">
+                {(counts[domain.label] ?? 0) === 1
+                  ? '1 post'
+                  : `${counts[domain.label] ?? 0} posts`}
+              </span>
+              <span class="text-[15px] font-semibold text-[#191F28]">
+                {domain.label}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="h-px w-full bg-[#E5E8EB]" />
+
+      {
+        Content && (
+          <div class="editorial-prose mt-8">
+            <Content components={{ Callout, pre: MdxPre }} />
+          </div>
+        )
+      }
+
+      <div class="mt-12 rounded-[16px] border border-[#E5E8EB] bg-[#F7F8FA] p-6">
+        <p class="font-mono text-[12px] font-semibold text-[#3182F6]">SUBSCRIBE</p>
+        <p class="mt-1.5 text-[15px] font-semibold text-[#191F28]">
+          새 아티클을 RSS 리더로 받아보실 수 있습니다.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a
+            href="/rss.xml"
+            class="inline-flex items-center rounded-[999px] bg-[#191F28] px-4 py-2 font-mono text-[13px] font-medium text-white hover:bg-[#3182F6]"
+          >
+            RSS 피드 구독
+          </a>
+          <a
+            href="/"
+            class="inline-flex items-center rounded-[999px] border border-[#E5E8EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4E5968] hover:border-[#CBD5E1] hover:text-[#191F28]"
+          >
+            전체 글 보러가기
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

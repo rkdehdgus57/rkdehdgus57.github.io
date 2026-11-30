@@ -1,0 +1,34 @@
+---
+interface Props {
+  type?: 'info' | 'warning';
+  title: string;
+}
+
+const { type = 'info', title } = Astro.props;
+const isWarning = type === 'warning';
+---
+
+<aside
+  class={isWarning
+    ? 'not-prose my-6 flex items-stretch gap-3 rounded-[12px] border border-amber-500/25 bg-[#FFFBEB] py-4 pl-[18px] pr-5'
+    : 'not-prose my-6 flex items-stretch gap-3 rounded-[12px] border border-[#3182F6]/22 bg-[#EEF4FF] py-4 pl-[18px] pr-5'}
+>
+  <div
+    aria-hidden="true"
+    class={isWarning
+      ? 'w-[3px] shrink-0 rounded-[2px] bg-[#D97706]'
+      : 'w-[3px] shrink-0 rounded-[2px] bg-[#3182F6]'}
+  />
+  <div class="flex min-w-0 flex-1 flex-col gap-1 text-[14px]">
+    <p
+      class={isWarning
+        ? 'font-semibold leading-[1.45] text-[#B45309]'
+        : 'font-semibold leading-[1.45] text-[#3182F6]'}
+    >
+      {title}
+    </p>
+    <div class="leading-[1.6] text-[#4E5968]">
+      <slot />
+    </div>
+  </div>
+</aside>

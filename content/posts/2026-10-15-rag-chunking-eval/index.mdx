@@ -1,0 +1,44 @@
+---
+title: "RAG 검색 정확도를 높인 문서 청킹 전략과 평가 자동화 회고"
+slug: "rag-chunking-eval"
+summary: "고정 길이 분할의 문맥 손실 문제를 구조 기반 청킹과 리랭킹으로 해결하고, 자동 평가셋으로 품질 회귀를 방지한 경험입니다."
+date: "2026-10-15"
+category: "AI"
+tags: ["AI", "RAG", "Eval"]
+featured: false
+draft: false
+---
+
+import Callout from '@/components/ui/Callout.astro';
+
+## 1. 고정 길이 청킹의 한계
+
+초기 RAG 파이프라인에서는 모든 문서를 500토큰 단위로 균일하게 잘라 임베딩했습니다. 구현은 간단했지만 표(table)나 코드 블록이 중간에 잘리면서 핵심 전제 조건이 사라져, 검색 상위 결과에 엉뚱한 문단이 섞이는 문제가 반복되었습니다.
+
+## 2. 마크다운 헤딩 기반 구조 청킹
+
+문서의 논리 단위를 보존하기 위해 `H2` / `H3` 섹션 경계를 기준으로 청크를 나누고, 각 청크 상단에 문서 제목과 상위 섹션 경로를 메타데이터 헤더로 함께 붙였습니다.
+
+```ts title="chunker.ts"
+export interface DocumentChunk {
+  id: string;
+  headingPath: string[];
+  content: string;
+}
+
+export function formatChunkForEmbedding(chunk: DocumentChunk): string {
+  const prefix = chunk.headingPath.join(' > ');
+  return `[${prefix}]\n${chunk.content.trim()}`;
+}
+```
+
+### 2.1 자동 평가셋으로 품질 회귀 막기
+
+프롬프트나 청킹 파라미터를 바꿀 때마다 감에 의존해 확인하는 대신, 60개의 대표 질의와 정답 근거 문서 ID를 고정 평가셋으로 만들었습니다.
+
+- **Recall@5**: 정답 근거 청크가 상위 5개 검색 결과에 포함되는 비율을 추적합니다.
+- **리랭킹 단계 도입**: 1차 하이브리드 검색(BM25 + Dense)으로 20건을 뽑고, 경량 리랭커로 상위 5건을 정제해 정밀도를 끌어올렸습니다.
+
+<Callout type="warning" title="평가 없는 튜닝은 방향을 잃기 쉽다">
+  청크 크기나 임베딩 모델을 바꾸기 전에 최소 30~50개 수준의 대표 질의 평가셋을 먼저 구축해 두면, 개선 여부를 숫자로 명확히 판단할 수 있습니다.
+</Callout>

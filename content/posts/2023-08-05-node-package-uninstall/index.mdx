@@ -1,0 +1,34 @@
+---
+title: "Node.js 전역·로컬 패키지 확인 및 삭제 정리"
+slug: "node-package-uninstall"
+summary: "npm으로 설치된 전역(global) 및 로컬 패키지를 목록으로 확인하고 깔끔하게 제거하는 기본 명령어를 정리했습니다."
+date: "2023-08-05"
+category: "백엔드"
+tags: ["NodeJS", "npm"]
+featured: false
+draft: false
+---
+
+## 1. 설치된 패키지 목록 확인
+
+패키지를 삭제하기 전에 현재 환경에 어떤 패키지가 최상위(`--depth=0`)로 설치되어 있는지 먼저 확인합니다.
+
+```bash title="check-packages.sh"
+# 설치된 전역 패키지 확인
+npm ls -g --depth=0
+
+# 현재 디렉토리의 로컬 패키지 확인
+npm ls --depth=0
+```
+
+## 2. 전역 및 로컬 패키지 삭제
+
+설치 범위에 맞춰 `-g` 옵션을 구분해 삭제합니다. 로컬 패키지를 제거하면 `package.json`의 의존성 목록에서도 자동으로 정리됩니다.
+
+```bash title="uninstall-packages.sh"
+# 전역 패키지 삭제
+npm uninstall -g <package-name>
+
+# 현재 디렉토리의 로컬 패키지 삭제
+npm uninstall <package-name>
+```
