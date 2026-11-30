@@ -211,15 +211,15 @@ html[data-intro='skipping'] .intro-seam-beam {
 
 .intro-beacon {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
 }
 
 @media (min-width: 768px) {
   .intro-beacon {
-    width: 32px;
-    height: 32px;
+    width: 76px;
+    height: 76px;
   }
 }
 
@@ -233,19 +233,21 @@ html[data-intro='skipping'] .intro-seam-beam {
   animation: intro-radar-pulse 2.6s linear 1 both;
 }
 
-.intro-beacon-dot {
+.intro-brand-mark {
   position: absolute;
-  inset: 6px;
-  border-radius: 999px;
-  background-color: #3182f6;
+  inset: 10px;
+  width: 34px;
+  height: 34px;
   transform-origin: 50% 50%;
   will-change: transform, opacity;
   animation: intro-beacon-pop 2.6s linear 1 both;
 }
 
 @media (min-width: 768px) {
-  .intro-beacon-dot {
-    inset: 8px;
+  .intro-brand-mark {
+    inset: 14px;
+    width: 48px;
+    height: 48px;
   }
 }
 
@@ -253,7 +255,7 @@ html[data-intro='skipping'] .intro-seam-beam {
   display: inline-flex;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 28px;
+  font-size: 32px;
   line-height: 1.12;
   letter-spacing: -0.03em;
   color: #ffffff;
@@ -269,7 +271,7 @@ html[data-intro='skipping'] .intro-seam-beam {
 .intro-wordmark-char {
   display: inline-block;
   will-change: transform, opacity, filter;
-  animation: intro-char-in 154ms cubic-bezier(0.22, 1, 0.36, 1) var(--char-delay, 240ms) 1 both;
+  animation: intro-char-in 337ms cubic-bezier(0.22, 1, 0.36, 1) var(--char-delay, 240ms) 1 both;
 }
 
 /* Lower lockup sits cleanly below the 50% center seam */

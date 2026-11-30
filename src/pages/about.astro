@@ -66,25 +66,14 @@ const counts = getCategoryCounts(posts);
         )
       }
 
-      <div class="mt-12 rounded-[16px] border border-[#E5E8EB] bg-[#F7F8FA] p-6">
-        <p class="font-mono text-[12px] font-semibold text-[#3182F6]">SUBSCRIBE</p>
-        <p class="mt-1.5 text-[15px] font-semibold text-[#191F28]">
-          새 아티클을 RSS 리더로 받아보실 수 있습니다.
-        </p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <a
-            href="/rss.xml"
-            class="inline-flex items-center rounded-[999px] bg-[#191F28] px-4 py-2 font-mono text-[13px] font-medium text-white hover:bg-[#3182F6]"
-          >
-            RSS 피드 구독
-          </a>
-          <a
-            href="/"
-            class="inline-flex items-center rounded-[999px] border border-[#E5E8EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4E5968] hover:border-[#CBD5E1] hover:text-[#191F28]"
-          >
-            전체 글 보러가기
-          </a>
-        </div>
+      <div class="mt-12 flex items-center">
+        <a
+          href="/"
+          class="inline-flex items-center gap-1.5 rounded-[999px] border border-[#E5E8EB] bg-[#F7F8FA] px-4 py-2 text-[13px] font-medium text-[#4E5968] hover:border-[#CBD5E1] hover:text-[#191F28]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>전체 아티클 보러가기</span>
+        </a>
       </div>
     </div>
   </div>

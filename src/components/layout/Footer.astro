@@ -1,5 +1,6 @@
 ---
 import { SITE } from '@/lib/site';
+import BrandLogo from '@/components/ui/BrandLogo.astro';
 ---
 
 <footer class="mt-auto w-full bg-[#F7F8FA]">
@@ -10,12 +11,10 @@ import { SITE } from '@/lib/site';
     <div class="flex flex-col gap-2">
       <a
         href="/"
-        class="inline-flex items-center gap-[7px] text-[#191F28] hover:opacity-85"
+        aria-label={`${SITE.name} 홈으로 이동`}
+        class="inline-flex items-center hover:opacity-85"
       >
-        <span aria-hidden="true" class="size-2 rounded-full bg-[#3182F6]"></span>
-        <span class="font-mono text-[16px] font-bold leading-[1.2] tracking-[-0.02em]">
-          {SITE.name}
-        </span>
+        <BrandLogo variant="footer" />
       </a>
       <p class="hidden text-[12px] leading-[1.4] text-[#8B95A1] md:block">
         © {SITE.copyrightYear} {SITE.name} · {SITE.motto}
@@ -23,7 +22,6 @@ import { SITE } from '@/lib/site';
     </div>
 
     <div class="flex items-center gap-6 font-mono text-[13px] font-medium leading-[1.4] text-[#4E5968]">
-      <a href="/rss.xml" class="hover:text-[#3182F6]">RSS</a>
       <a href="/about/" class="hover:text-[#3182F6]">About</a>
     </div>
 

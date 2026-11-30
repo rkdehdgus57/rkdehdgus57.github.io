@@ -1,4 +1,4 @@
-# blog.dhroot.net
+# dhroot (`blog.dhroot.net`)
 
 > 기록하고, 만들고, 개선합니다
 
@@ -9,7 +9,7 @@
 - **Framework**: Astro (`output: 'static'`) + React Islands (6종)
 - **Language & Styling**: TypeScript (strict), Tailwind CSS v4 (`@theme` Editorial Tokens)
 - **Content**: Astro Content Collections (Zod 스키마 검증), MDX, Shiki, `astro:assets` WebP 최적화
-- **Discovery & SEO**: 빌드 타임 `search-index.json` (`⌘K`), `rss.xml`, `sitemap-index.xml`, `robots.txt`
+- **Discovery**: 빌드 타임 `search-index.json` (`⌘K`), `sitemap-index.xml`, `robots.txt`
 
 ## 주요 명령어
 
